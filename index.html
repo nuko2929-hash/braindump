@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ブレインダンプ整理</title>
+<style>
+  :root {
+    --bg: #F2F5F6;
+    --ink: #121417;
+    --muted: #5C6670;
+    --accent: #1DD6EC;
+    --accent-deep: #14BCD3;
+    --accent-ink: #077080;
+    --accent-soft: #E2F7FA;
+    --card: #FFFFFF;
+    --line: #E1E6E9;
+    --error-ink: #121417;
+    --error-bg: #E9EDEF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    line-height: 1.6;
+    padding: 24px 16px 80px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+
+  /* ---------- 共通 ---------- */
+  h1 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .12em;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    min-height: 48px;
+    transition: transform .12s ease, opacity .2s ease, background .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-primary {
+    background: var(--accent);
+    color: #121417;
+    font-weight: 600;
+    padding: 0 24px;
+  }
+  .btn-primary:not(:disabled):hover { background: var(--accent-deep); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--line);
+    padding: 0 18px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px 20px;
+    box-shadow: 0 6px 24px rgba(18, 20, 23, .08);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp .5s ease both; }
+  .delay-1 { animation-delay: .08s; }
+  .delay-2 { animation-delay: .16s; }
+  .delay-3 { animation-delay: .24s; }
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up { animation: none; }
+    .dots span, #micBtn.rec { animation: none; }
+    button { transition: none; }
+  }
+
+  /* ---------- 入力ビュー ---------- */
+  .lead {
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+    margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 10rem;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.7;
+    padding: 16px;
+    resize: vertical;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  .clear-line { text-align: right; }
+  #clearBtn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: .8rem;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+  .input-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  #micBtn {
+    flex: 0 0 56px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    font-size: 1.3rem;
+  }
+  #micBtn.rec {
+    background: var(--accent);
+    border-color: var(--accent);
+    animation: pulse 1.4s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(29, 214, 236, .45); }
+    50%      { box-shadow: 0 0 0 10px rgba(29, 214, 236, 0); }
+  }
+  #organizeBtn { flex: 1; font-size: 1.05rem; }
+
+  #micHint {
+    text-align: center;
+    color: var(--muted);
+    font-size: .78rem;
+    margin-top: 10px;
+    min-height: 1.2em;
+  }
+
+  details.settings {
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  details.settings summary {
+    color: var(--muted);
+    font-size: .85rem;
+    cursor: pointer;
+    list-style: none;
+    text-align: center;
+    padding: 12px 0;
+  }
+  details.settings summary::-webkit-details-marker { display: none; }
+  details.settings[open] summary { margin-bottom: 12px; }
+  .settings-body { display: flex; flex-direction: column; gap: 10px; }
+  .settings-body input[type="password"] {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+  }
+  .settings-body input[type="password"]:focus { border-color: var(--accent); }
+  .settings-body label {
+    font-size: .82rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .settings-body input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+  }
+  .settings-note { font-size: .8rem; color: var(--muted); }
+
+  .copyright {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .78rem;
+  }
+  .settings-note a { color: var(--accent-ink); }
+
+  /* ---------- エラー ---------- */
+  #errorBox {
+    background: var(--error-bg);
+    color: var(--error-ink);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: .9rem;
+    margin-bottom: 16px;
+  }
+
+  /* ---------- ローディング ---------- */
+  #loading {
+    text-align: center;
+    padding: 60px 0;
+  }
+  .dots { display: inline-flex; gap: 8px; margin-bottom: 18px; }
+  .dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1.2s ease infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+    30% { transform: translateY(-8px); opacity: 1; }
+  }
+  #loadingMsg { color: var(--muted); font-size: .92rem; }
+
+  /* ---------- 第1層: ヒーロー ---------- */
+  .hero-label {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  #heroTask {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+  #heroReason {
+    color: var(--muted);
+    font-size: .85rem;
+    margin-bottom: 12px;
+  }
+  #heroStep {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: .92rem;
+    margin-bottom: 18px;
+  }
+  #heroStep b { color: var(--accent-deep); font-weight: 600; }
+  .hero-actions { display: flex; gap: 10px; }
+  #doneBtn { flex: 1; }
+  #skipBtn { flex: 0 0 auto; font-size: .9rem; padding: 0 12px; white-space: nowrap; }
+  #heroDone {
+    text-align: center;
+    padding: 16px 0 8px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  #heroDone .small { display: block; font-size: .85rem; color: var(--muted); font-weight: 400; margin-top: 8px; }
+
+  /* ヒーローだけダーク×シアンで発光(色の上書きのみ) */
+  #heroCard {
+    background: #1A1D22;
+    color: #F2F5F6;
+    box-shadow: 0 6px 28px rgba(18, 20, 23, .25), 0 0 26px rgba(29, 214, 236, .22);
+  }
+  #heroTask { color: #FFFFFF; }
+  #heroReason { color: #A6AEB6; }
+  #heroStep { background: rgba(29, 214, 236, .13); color: #E6F9FC; }
+  #heroStep b { color: #1DD6EC; }
+  #skipBtn { color: #C7CDD3; border-color: #454C54; }
+  #heroDone .small { color: #A6AEB6; }
+
+  /* ---------- 第2層: 今日リスト ---------- */
+  #todaySection { margin-top: 22px; }
+  .section-title {
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  #todayList { list-style: none; }
+  #todayList li {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(18, 20, 23, .05);
+  }
+  .chk {
+    position: relative;
+    flex: 0 0 24px;
+    height: 24px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    min-height: 24px;
+    font-size: .9rem;
+    line-height: 1;
+    color: #121417;
+    padding: 0;
+  }
+  .chk.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(29, 214, 236, .55);
+  }
+  .chk::before { content: ''; position: absolute; inset: -12px; }
+  #todayList .t { font-size: .95rem; flex: 1; }
+  #todayList li.done-item .t { text-decoration: line-through; color: var(--muted); }
+  .today-empty { color: var(--muted); font-size: .88rem; padding: 8px 4px; }
+
+  /* ---------- 第3層: 全体 ---------- */
+  details.all { margin-top: 26px; }
+  details.all > summary {
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 12px;
+    border: 1.5px dashed var(--line);
+    border-radius: 14px;
+  }
+  details.all > summary::-webkit-details-marker { display: none; }
+  details.all[open] > summary { border-style: solid; margin-bottom: 14px; }
+  .cat-group { margin-bottom: 18px; }
+  .cat-name {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+  .all-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    font-size: .92rem;
+  }
+  .all-item.done-item { opacity: .55; }
+  .all-item.done-item .ai-text { text-decoration: line-through; }
+  .ai-head { display: flex; align-items: flex-start; gap: 8px; }
+  .pri-chip {
+    flex: 0 0 auto;
+    font-size: .75rem;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin-top: 3px;
+    background: #ECEFF1;
+    color: #4A535C;
+  }
+  .pri-chip.pri-now { background: var(--accent); color: #121417; }
+  .ai-steps {
+    list-style: none;
+    margin-top: 8px;
+    padding-left: 8px;
+    border-left: 2px solid var(--line);
+  }
+  .ai-steps li {
+    font-size: .82rem;
+    color: var(--muted);
+    padding: 2px 0 2px 8px;
+  }
+
+  #resetBtn {
+    display: block;
+    width: 100%;
+    margin-top: 28px;
+    background: transparent;
+    border: 1.5px solid var(--line);
+    color: var(--muted);
+    font-size: .9rem;
+  }
+
+  /* ---------- トースト ---------- */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 36px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(29, 214, 236, .5);
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: .92rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 10;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>BRAIN DUMP</h1>
+
+  <div id="errorBox" hidden></div>
+
+  <!-- ========== 入力ビュー ========== -->
+  <section id="inputView">
+    <p class="lead fade-up">頭の中、ぜんぶ出そう。</p>
+    <p class="sub fade-up delay-1">順番も粒度もバラバラでOK。整理はAIがやる。</p>
+    <div class="fade-up delay-2">
+      <textarea id="dumpInput" placeholder="例)&#10;会社の登記どうしよう&#10;牛乳買う&#10;ジム行きたい 最近行けてない&#10;確定申告そろそろやばい&#10;Xのポスト作る…"></textarea>
+      <div class="clear-line"><button id="clearBtn" type="button" hidden>✕ 内容をクリア</button></div>
+      <div class="input-actions">
+        <button id="micBtn" type="button" title="マイクで話す">🎤</button>
+        <button id="organizeBtn" type="button" class="btn-primary">整理する</button>
+      </div>
+      <p id="micHint"></p>
+    </div>
+    <details class="settings fade-up delay-3" id="settingsBox">
+      <summary>⚙ API設定</summary>
+      <div class="settings-body">
+        <input type="password" id="apiKeyInput" placeholder="Claude APIキー (sk-ant-...)" autocomplete="off">
+        <label><input type="checkbox" id="saveKey"> このブラウザにキーを保存する</label>
+        <p class="settings-note">キーは <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> で発行。このページの外には送信されません(Anthropic API以外)。</p>
+      </div>
+    </details>
+    <p class="copyright fade-up delay-3">© 2026 のりじま</p>
+  </section>
+
+  <!-- ========== ローディング ========== -->
+  <div id="loading" hidden>
+    <div class="dots"><span></span><span></span><span></span></div>
+    <p id="loadingMsg">整理しています…</p>
+  </div>
+
+  <!-- ========== 結果ビュー ========== -->
+  <section id="resultView" hidden>
+
+    <!-- 第1層 -->
+    <div class="card fade-up" id="heroCard">
+      <div id="heroBody">
+        <div class="hero-label">いま、これだけ</div>
+        <div id="heroTask"></div>
+        <div id="heroReason" hidden></div>
+        <div id="heroStep" hidden></div>
+        <div class="hero-actions">
+          <button id="doneBtn" type="button" class="btn-primary">✓ これ完了</button>
+          <button id="skipBtn" type="button" class="btn-ghost">今はムリ → 次</button>
+        </div>
+      </div>
+      <div id="heroDone" hidden>
+        🎉 ぜんぶ完了!
+        <span class="small">頭もリストも、スッキリ空っぽ。</span>
+      </div>
+    </div>
+
+    <!-- 第2層 -->
+    <div id="todaySection" class="fade-up delay-1">
+      <div class="section-title">今日はこれだけ</div>
+      <ul id="todayList"></ul>
+    </div>
+
+    <!-- 第3層 -->
+    <details class="all fade-up delay-2" id="allSection">
+      <summary>ぜんぶ見る(カテゴリ別)</summary>
+      <div id="allList"></div>
+    </details>
+
+    <button id="resetBtn" type="button">← 新しく吐き出す</button>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 状態 ================= */
+  var items = [];        // {id, text, category, priority, steps[], done}
+  var queue = [];        // 未完了アイテムのid列。先頭が「いま、これだけ」
+  var nowPickId = null;
+  var nowReason = '';
+  var nowFirstStep = '';
+  var doneCount = 0;
+
+  var PRI = {
+    now:     { label: '今すぐ', rank: 0 },
+    today:   { label: '今日中', rank: 1 },
+    week:    { label: '今週',   rank: 2 },
+    someday: { label: 'いつか', rank: 3 }
+  };
+  var CATEGORIES = ['仕事', 'プライベート', 'お金', '健康', '買い物', '家事', 'その他'];
+
+  /* ================= 要素 ================= */
+  function $(id) { return document.getElementById(id); }
+  var inputView = $('inputView'), resultView = $('resultView'), loading = $('loading');
+  var dumpInput = $('dumpInput'), micBtn = $('micBtn'), micHint = $('micHint');
+  var organizeBtn = $('organizeBtn'), errorBox = $('errorBox');
+  var settingsBox = $('settingsBox'), apiKeyInput = $('apiKeyInput'), saveKeyCheck = $('saveKey');
+  var heroCard = $('heroCard'), heroBody = $('heroBody'), heroDoneEl = $('heroDone');
+  var heroTask = $('heroTask'), heroReason = $('heroReason'), heroStep = $('heroStep');
+  var doneBtn = $('doneBtn'), skipBtn = $('skipBtn');
+  var todayList = $('todayList'), allList = $('allList');
+  var resetBtn = $('resetBtn'), toast = $('toast'), loadingMsg = $('loadingMsg');
+  var clearBtn = $('clearBtn');
+
+  /* ================= APIキー ================= */
+  var KEY_STORAGE = 'braindump_api_key';
+  try {
+    var stored = localStorage.getItem(KEY_STORAGE);
+    if (stored) { apiKeyInput.value = stored; saveKeyCheck.checked = true; }
+  } catch (e) { /* プライベートモード等でlocalStorage不可でも動かす */ }
+
+  /* ================= 音声入力 ================= */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null;
+  var recording = false;
+  var baseText = '';
+  var sessFinals = '';
+  var pendingOrganize = false;
+
+  if (!SR) {
+    micBtn.style.display = 'none';
+    micHint.textContent = '(音声入力はこのブラウザでは使えません。Chrome推奨)';
+  } else {
+    micBtn.addEventListener('click', function () {
+      if (recording) { stopRec(); } else { startRec(); }
+    });
+  }
+
+  function startRec() {
+    var self;
+    try {
+      self = new SR();
+    } catch (e) {
+      micHint.textContent = '音声認識を開始できませんでした。';
+      return;
+    }
+    rec = self;
+    self.lang = 'ja-JP';
+    self.continuous = true;
+    self.interimResults = true;
+
+    // 古いインスタンスのイベントが現行セッションの状態を壊さないよう、
+    // 各ハンドラは self === rec のときだけ動く
+    self.onstart = function () {
+      if (self !== rec) { return; }
+      var cur = dumpInput.value.replace(/\s+$/, '');
+      baseText = cur ? cur + '\n' : '';
+      sessFinals = '';
+      micHint.textContent = '聞いてます… 話し終わったら ⏹ で停止';
+    };
+    self.onresult = function (event) {
+      if (self !== rec) { return; }
+      var finals = '', interim = '';
+      for (var i = 0; i < event.results.length; i++) {
+        var r = event.results[i];
+        if (r.isFinal) { finals += r[0].transcript; }
+        else { interim += r[0].transcript; }
+      }
+      sessFinals = finals;
+      dumpInput.value = baseText + finals + interim;
+      dumpInput.scrollTop = dumpInput.scrollHeight;
+      updateClearBtn();
+    };
+    self.onerror = function (event) {
+      if (self !== rec) { return; }
+      // no-speech は無音なだけ、aborted はOS/ブラウザ側の中断 — どちらもユーザーのエラーではない
+      if (event.error === 'no-speech' || event.error === 'aborted') { return; }
+      recording = false;
+      updateMicUI();
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        micHint.textContent = 'マイクが許可されていません。ブラウザ設定で許可してね。';
+      } else if (event.error === 'network') {
+        micHint.textContent = '音声認識のネットワークエラー。文字で入力してね。';
+      } else {
+        micHint.textContent = '音声認識がうまく動かなかった。文字で入力してね。';
+      }
+    };
+    self.onend = function () {
+      if (self !== rec) { return; }
+      // 確定しなかった聞き取り途中(interim)のテキストは残さない
+      var composed = baseText + sessFinals;
+      dumpInput.value = sessFinals ? composed : composed.replace(/\n$/, '');
+      updateClearBtn();
+      if (recording) {
+        // 無音で勝手に切れたら録音続行(ユーザーが止めるまで)
+        try { self.start(); } catch (e) { recording = false; updateMicUI(); }
+      } else {
+        updateMicUI();
+        if (pendingOrganize) { pendingOrganize = false; runOrganize(); }
+      }
+    };
+
+    try {
+      self.start();
+      recording = true;
+      updateMicUI();
+      micHint.textContent = 'マイクの準備中…(許可を求められたら「許可」してね)';
+    } catch (e) {
+      rec = null;
+      micHint.textContent = '音声認識を開始できませんでした。';
+    }
+  }
+
+  function stopRec() {
+    recording = false;
+    if (rec) { try { rec.stop(); } catch (e) {} }
+    updateMicUI();
+  }
+
+  function updateMicUI() {
+    if (recording) {
+      micBtn.classList.add('rec');
+      micBtn.textContent = '⏹';
+      // 録音中の手入力は次の認識結果で上書きされて消えるため、入力をロック
+      dumpInput.readOnly = true;
+    } else {
+      micBtn.classList.remove('rec');
+      micBtn.textContent = '🎤';
+      micHint.textContent = '';
+      dumpInput.readOnly = false;
+    }
+  }
+
+  /* ================= AI呼び出し ================= */
+  var SYSTEM_PROMPT = [
+    'あなたはADHD当事者の「ブレインダンプ」(頭の中身を順序も粒度もバラバラに吐き出したテキスト)を整理する専門アシスタント。',
+    '',
+    'やること:',
+    '1. テキストを個々の項目に分解する。重複や同じ話題は1つに統合。各項目のtextは元の言葉を活かして短く(30字以内目安)。',
+    '2. category は 仕事/プライベート/お金/健康/買い物/家事/その他 から内容で判定。',
+    '3. priority を判定: "now"=今すぐ(締切間近・放置で悪化) / "today"=今日中 / "week"=今週 / "someday"=いつか(アイデアや願望、ただの気がかりも含む)。全部をnowにしない。本当に今やるべきものだけ。',
+    '4. steps: 大きい・曖昧な項目だけ2〜5個の小ステップに分解。各ステップは「〜する」と動詞で終わる具体的な行動で、15分以内に着手できる粒度。例:「会社作る」→「会社名の候補を3つ書く」「freee会社設立のサイトを開く」。小さい項目はstepsを空配列に。',
+    '5. now_pick: 全項目から「今まず着手すべきたった1つ」のid。基準: 緊急度が高く、かつ小さく始められるもの。迷ったら一番簡単に終わるものを選ぶ(小さい達成感が次の行動を生むから)。',
+    '6. now_reason: なぜそれを選んだか。責めずに背中を押す一言(40字以内)。',
+    '7. now_first_step: その項目の「最初の一歩」を1文で。読んだ瞬間に体が動かせるくらい具体的に。',
+    '',
+    'トーンは優しく、絶対に責めない。'
+  ].join('\n');
+
+  var OUTPUT_SCHEMA = {
+    type: 'object',
+    properties: {
+      items: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' },
+            text: { type: 'string' },
+            category: { type: 'string', enum: CATEGORIES },
+            priority: { type: 'string', enum: ['now', 'today', 'week', 'someday'] },
+            steps: { type: 'array', items: { type: 'string' } }
+          },
+          required: ['id', 'text', 'category', 'priority', 'steps'],
+          additionalProperties: false
+        }
+      },
+      now_pick: { type: 'integer' },
+      now_reason: { type: 'string' },
+      now_first_step: { type: 'string' }
+    },
+    required: ['items', 'now_pick', 'now_reason', 'now_first_step'],
+    additionalProperties: false
+  };
+
+  var LOADING_MSGS = ['整理しています…', 'カテゴリに分けています…', '優先順位を考えています…', '「いまやる1個」を選んでいます…'];
+  var loadingTimer = null;
+
+  organizeBtn.addEventListener('click', organize);
+
+  function organize() {
+    if (recording) {
+      // rec.stop()は非同期で、最後の発話の確定結果はstop後に届く。
+      // 確定を待ってから整理しないと最後のひと言が抜け落ちる。
+      pendingOrganize = true;
+      stopRec();
+      organizeBtn.disabled = true;
+      setTimeout(function () {
+        if (pendingOrganize) { pendingOrganize = false; runOrganize(); }
+      }, 1000);
+      return;
+    }
+    runOrganize();
+  }
+
+  async function runOrganize() {
+    organizeBtn.disabled = false;
+
+    var text = dumpInput.value.trim();
+    if (!text) {
+      showError('まずは頭の中身をひと言でも書き出して(話して)みて。');
+      return;
+    }
+    var key = apiKeyInput.value.trim();
+    if (!key) {
+      settingsBox.open = true;
+      showError('Claude APIキーを「⚙ API設定」に入れてね。');
+      apiKeyInput.focus();
+      return;
+    }
+    try {
+      if (saveKeyCheck.checked) { localStorage.setItem(KEY_STORAGE, key); }
+      else { localStorage.removeItem(KEY_STORAGE); }
+    } catch (e) {}
+
+    hideError();
+    setLoading(true);
+
+    try {
+      var res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 8000,
+          thinking: { type: 'disabled' },
+          output_config: {
+            effort: 'low',
+            format: { type: 'json_schema', schema: OUTPUT_SCHEMA }
+          },
+          system: SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: text }]
+        })
+      });
+
+      if (!res.ok) { throw await apiError(res); }
+
+      var data = await res.json();
+      if (data.stop_reason === 'max_tokens') {
+        throw new Error('項目が多すぎて整理が途中で切れちゃった。何回かに分けて試してみて。');
+      }
+      if (data.stop_reason === 'refusal') {
+        throw new Error('AIがこの内容の整理を控えたみたい。表現を少し変えて試してみて。');
+      }
+      var block = (data.content || []).find(function (b) { return b.type === 'text'; });
+      if (!block) { throw new Error('AIから返事を受け取れなかった。もう一度試してみて。'); }
+
+      var parsed;
+      try {
+        parsed = JSON.parse(stripFences(block.text));
+      } catch (e) {
+        throw new Error('AIの返事をうまく読めなかった。もう一度試してみて。');
+      }
+      applyResult(parsed);
+    } catch (e) {
+      if (e instanceof TypeError) {
+        // fetch自体の失敗(ネット切断・DNS等)はブラウザ内部の英語メッセージになるため言い換える
+        showError('通信エラーかも。ネット接続を確認してもう一度試してみて。');
+      } else {
+        showError(e && e.message ? e.message : '不明なエラーが起きました。もう一度試してみて。');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function apiError(res) {
+    var msg = '';
+    try {
+      var body = await res.json();
+      msg = body && body.error && body.error.message ? body.error.message : '';
+    } catch (e) {}
+    if (res.status === 401) { return new Error('APIキーが正しくないみたい。「⚙ API設定」で確認してね。'); }
+    if (res.status === 429) { return new Error('ちょっと混んでる(利用制限)。1分くらい待ってもう一度。'); }
+    if (res.status === 529 || res.status >= 500) { return new Error('AI側が混雑中。少し待ってもう一度試してみて。'); }
+    if (res.status === 400) { return new Error('リクエストを処理できなかった: ' + (msg || '内容を少し変えて試してみて。')); }
+    return new Error('エラー(' + res.status + '): ' + (msg || 'もう一度試してみて。'));
+  }
+
+  function stripFences(s) {
+    s = s.trim();
+    if (s.indexOf('```') === 0) {
+      s = s.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '');
+    }
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a > 0 && b > a) { s = s.slice(a, b + 1); }
+    return s;
+  }
+
+  /* ================= 結果の反映 ================= */
+  function applyResult(parsed) {
+    if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+      throw new Error('整理できる項目が見つからなかった。もう少し具体的に書いてみて。');
+    }
+    var pickIndex = -1;
+    items = parsed.items.map(function (it, i) {
+      if (pickIndex === -1 && it.id === parsed.now_pick) { pickIndex = i; }
+      return {
+        id: i + 1, // モデルがid重複を返してもアプリ内では必ず一意にする
+        text: String(it.text || ''),
+        category: CATEGORIES.indexOf(it.category) >= 0 ? it.category : 'その他',
+        priority: PRI[it.priority] ? it.priority : 'someday',
+        steps: Array.isArray(it.steps) ? it.steps : [],
+        done: false
+      };
+    });
+    nowPickId = pickIndex >= 0 ? pickIndex + 1 : items[0].id;
+    nowReason = String(parsed.now_reason || '');
+    nowFirstStep = String(parsed.now_first_step || '');
+    doneCount = 0;
+
+    buildQueue();
+    renderAll();
+
+    inputView.hidden = true;
+    resultView.hidden = false;
+    window.scrollTo({ top: 0 });
+  }
+
+  function buildQueue() {
+    queue = items
+      .filter(function (it) { return !it.done; })
+      .sort(function (a, b) { return PRI[a.priority].rank - PRI[b.priority].rank || a.id - b.id; })
+      .map(function (it) { return it.id; });
+    var i = queue.indexOf(nowPickId);
+    if (i > 0) {
+      queue.splice(i, 1);
+      queue.unshift(nowPickId);
+    }
+  }
+
+  function byId(id) {
+    for (var i = 0; i < items.length; i++) { if (items[i].id === id) { return items[i]; } }
+    return null;
+  }
+
+  /* ================= 描画 ================= */
+  function renderAll() {
+    renderHero();
+    renderToday();
+    renderFull();
+  }
+
+  function renderHero() {
+    var cur = queue.length ? byId(queue[0]) : null;
+    if (!cur) {
+      heroBody.hidden = true;
+      heroDoneEl.hidden = false;
+      return;
+    }
+    heroBody.hidden = false;
+    heroDoneEl.hidden = true;
+
+    heroTask.textContent = cur.text;
+
+    if (cur.id === nowPickId && nowReason) {
+      heroReason.textContent = nowReason;
+      heroReason.hidden = false;
+    } else {
+      heroReason.hidden = true;
+    }
+
+    var step = (cur.id === nowPickId && nowFirstStep) ? nowFirstStep : (cur.steps[0] || '');
+    if (step) {
+      heroStep.innerHTML = '<b>まずは:</b> ';
+      heroStep.appendChild(document.createTextNode(step));
+      heroStep.hidden = false;
+    } else {
+      heroStep.hidden = true;
+    }
+
+    skipBtn.disabled = queue.length <= 1;
+  }
+
+  function popHero() {
+    heroCard.classList.remove('fade-up');
+    void heroCard.offsetWidth;
+    heroCard.classList.add('fade-up');
+  }
+
+  // ダブルタップの2回目が「次に表示されたタスク」を誤完了しないようガード
+  var heroBusy = false;
+  function heroDebounce() {
+    if (heroBusy) { return true; }
+    heroBusy = true;
+    setTimeout(function () { heroBusy = false; }, 350);
+    return false;
+  }
+
+  doneBtn.addEventListener('click', function () {
+    if (!queue.length || heroDebounce()) { return; }
+    markDone(queue[0]);
+    showToast('✓ ナイス! ' + doneCount + '個 完了');
+    popHero();
+  });
+
+  skipBtn.addEventListener('click', function () {
+    if (heroDebounce()) { return; }
+    if (queue.length > 1) {
+      queue.push(queue.shift());
+      renderHero();
+      popHero();
+    }
+  });
+
+  function markDone(id) {
+    var it = byId(id);
+    if (!it || it.done) { return; }
+    it.done = true;
+    doneCount++;
+    var qi = queue.indexOf(id);
+    if (qi >= 0) { queue.splice(qi, 1); }
+    renderAll();
+  }
+
+  function renderToday() {
+    todayList.innerHTML = '';
+    var todays = items.filter(function (it) { return PRI[it.priority].rank <= 1; });
+    if (!todays.length) {
+      var p = document.createElement('li');
+      p.className = 'today-empty';
+      p.textContent = '今日締切のものはなし。気楽にいこう。';
+      todayList.appendChild(p);
+      return;
+    }
+    todays.sort(function (a, b) { return PRI[a.priority].rank - PRI[b.priority].rank || a.id - b.id; });
+    todays.forEach(function (it) {
+      var li = document.createElement('li');
+      if (it.done) { li.className = 'done-item'; }
+
+      var chk = document.createElement('button');
+      chk.type = 'button';
+      chk.className = 'chk' + (it.done ? ' checked' : '');
+      chk.textContent = it.done ? '✓' : '';
+      chk.setAttribute('aria-label', it.done ? '完了済み' : '完了にする');
+      if (!it.done) {
+        chk.addEventListener('click', function () {
+          markDone(it.id);
+          showToast('✓ ナイス! ' + doneCount + '個 完了');
+        });
+      }
+
+      var t = document.createElement('span');
+      t.className = 't';
+      t.textContent = it.text;
+
+      li.appendChild(chk);
+      li.appendChild(t);
+      todayList.appendChild(li);
+    });
+  }
+
+  function renderFull() {
+    allList.innerHTML = '';
+    CATEGORIES.forEach(function (cat) {
+      var inCat = items.filter(function (it) { return it.category === cat; });
+      if (!inCat.length) { return; }
+      inCat.sort(function (a, b) { return PRI[a.priority].rank - PRI[b.priority].rank || a.id - b.id; });
+
+      var group = document.createElement('div');
+      group.className = 'cat-group';
+
+      var name = document.createElement('div');
+      name.className = 'cat-name';
+      name.textContent = cat;
+      group.appendChild(name);
+
+      inCat.forEach(function (it) {
+        var card = document.createElement('div');
+        card.className = 'all-item' + (it.done ? ' done-item' : '');
+
+        var head = document.createElement('div');
+        head.className = 'ai-head';
+
+        var chip = document.createElement('span');
+        chip.className = 'pri-chip' + (it.priority === 'now' ? ' pri-now' : '');
+        chip.textContent = PRI[it.priority].label;
+
+        var txt = document.createElement('span');
+        txt.className = 'ai-text';
+        txt.textContent = it.text;
+
+        head.appendChild(chip);
+        head.appendChild(txt);
+        card.appendChild(head);
+
+        if (it.steps.length) {
+          var ul = document.createElement('ul');
+          ul.className = 'ai-steps';
+          it.steps.forEach(function (s) {
+            var li = document.createElement('li');
+            li.textContent = s;
+            ul.appendChild(li);
+          });
+          card.appendChild(ul);
+        }
+        group.appendChild(card);
+      });
+      allList.appendChild(group);
+    });
+  }
+
+  resetBtn.addEventListener('click', function () {
+    resultView.hidden = true;
+    inputView.hidden = false;
+    hideError();
+    updateClearBtn();
+    window.scrollTo({ top: 0 });
+    dumpInput.focus();
+  });
+
+  function updateClearBtn() {
+    clearBtn.hidden = !dumpInput.value.trim();
+  }
+  dumpInput.addEventListener('input', updateClearBtn);
+  clearBtn.addEventListener('click', function () {
+    if (recording) { stopRec(); }
+    dumpInput.value = '';
+    updateClearBtn();
+    dumpInput.focus();
+  });
+  updateClearBtn();
+
+  /* ================= 小物 ================= */
+  function setLoading(on) {
+    loading.hidden = !on;
+    inputView.hidden = on ? true : !resultView.hidden ? true : false;
+    organizeBtn.disabled = on;
+    if (on) {
+      var i = 0;
+      loadingMsg.textContent = LOADING_MSGS[0];
+      loadingTimer = setInterval(function () {
+        i = (i + 1) % LOADING_MSGS.length;
+        loadingMsg.textContent = LOADING_MSGS[i];
+      }, 2200);
+    } else if (loadingTimer) {
+      clearInterval(loadingTimer);
+      loadingTimer = null;
+    }
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+    window.scrollTo({ top: 0 });
+  }
+  function hideError() { errorBox.hidden = true; }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1500);
+  }
+})();
+</script>
+</body>
+</html>
